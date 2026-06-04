@@ -1,0 +1,1587 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <title>💕 云南+贵州14天蜜月之旅</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        
+        :root {
+            --primary-gradient: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            --romantic-gradient: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            --sunset-gradient: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
+            --ocean-gradient: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            --forest-gradient: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+        }
+        
+        body { 
+            font-family: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif; 
+            background: #f8f9fa; 
+            color: #333; 
+            line-height: 1.6; 
+            padding-bottom: 80px;
+        }
+        
+        /* Header */
+        .header {
+            background: var(--romantic-gradient);
+            color: white;
+            padding: 30px 20px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 1px, transparent 1px);
+            background-size: 20px 20px;
+            opacity: 0.3;
+        }
+        
+        .header h1 {
+            font-size: 28px;
+            margin-bottom: 8px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+        
+        .header .subtitle {
+            font-size: 14px;
+            opacity: 0.95;
+        }
+        
+        .header .hearts {
+            font-size: 24px;
+            margin: 10px 0;
+            animation: pulse 2s infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+        
+        /* Navigation */
+        .nav-tabs {
+            display: flex;
+            background: white;
+            position: sticky;
+            top: 0;
+            z-index: 999;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        .nav-tab {
+            flex: 1;
+            padding: 15px 10px;
+            text-align: center;
+            font-size: 13px;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: all 0.3s;
+            font-weight: 500;
+        }
+        
+        .nav-tab.active {
+            color: #f5576c;
+            border-bottom-color: #f5576c;
+        }
+        
+        .nav-tab i {
+            font-size: 18px;
+            margin-bottom: 4px;
+            display: block;
+        }
+        
+        /* Tab Content */
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        
+        /* Map Section */
+        .map-section {
+            background: white;
+            margin: 15px;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        
+        .map-header {
+            background: var(--primary-gradient);
+            color: white;
+            padding: 15px 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .map-header i {
+            font-size: 20px;
+        }
+        
+        .map-header h2 {
+            font-size: 18px;
+            font-weight: 600;
+        }
+        
+        #map {
+            height: 450px;
+            width: 100%;
+        }
+        
+        .map-legend {
+            padding: 15px;
+            background: #f8f9fa;
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            justify-content: center;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 12px;
+            color: #666;
+        }
+        
+        .legend-icon {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 10px;
+        }
+        
+        /* Day Cards */
+        .day-card {
+            background: white;
+            margin: 15px;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.08);
+            transition: transform 0.3s;
+        }
+        
+        .day-card:hover {
+            transform: translateY(-2px);
+        }
+        
+        .day-header {
+            background: var(--sunset-gradient);
+            color: white;
+            padding: 20px;
+            position: relative;
+        }
+        
+        .day-header.yunnan {
+            background: var(--forest-gradient);
+        }
+        
+        .day-header.guizhou {
+            background: var(--ocean-gradient);
+        }
+        
+        .day-number {
+            font-size: 14px;
+            opacity: 0.9;
+            margin-bottom: 5px;
+        }
+        
+        .day-title {
+            font-size: 22px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+        
+        .day-route {
+            font-size: 13px;
+            opacity: 0.9;
+        }
+        
+        .day-weather {
+            position: absolute;
+            right: 20px;
+            top: 20px;
+            text-align: center;
+        }
+        
+        .day-weather i {
+            font-size: 28px;
+            margin-bottom: 5px;
+        }
+        
+        .day-weather span {
+            font-size: 12px;
+        }
+        
+        .day-content {
+            padding: 20px;
+        }
+        
+        /* Timeline */
+        .timeline {
+            position: relative;
+            padding-left: 30px;
+        }
+        
+        .timeline::before {
+            content: '';
+            position: absolute;
+            left: 8px;
+            top: 0;
+            bottom: 0;
+            width: 2px;
+            background: linear-gradient(to bottom, #667eea, #f5576c);
+        }
+        
+        .timeline-item {
+            position: relative;
+            padding: 15px 0;
+        }
+        
+        .timeline-item::before {
+            content: '';
+            position: absolute;
+            left: -26px;
+            top: 18px;
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            background: white;
+            border: 3px solid #667eea;
+        }
+        
+        .timeline-time {
+            font-size: 12px;
+            color: #999;
+            margin-bottom: 5px;
+            font-weight: 500;
+        }
+        
+        .timeline-text {
+            font-size: 14px;
+            color: #333;
+            line-height: 1.5;
+        }
+        
+        /* Cards */
+        .section-title {
+            font-size: 16px;
+            font-weight: bold;
+            color: #333;
+            margin: 20px 0 15px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .section-title i {
+            color: #f5576c;
+        }
+        
+        /* Hotel Card */
+        .hotel-card {
+            background: linear-gradient(135deg, #fff5f5 0%, #fff 100%);
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 15px;
+            border: 1px solid #ffe0e0;
+        }
+        
+        .hotel-name {
+            font-size: 18px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .hotel-name i {
+            color: #f5576c;
+        }
+        
+        .hotel-info {
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .hotel-price {
+            font-size: 20px;
+            color: #f5576c;
+            font-weight: bold;
+        }
+        
+        /* Food Card */
+        .food-card {
+            background: linear-gradient(135deg, #fff9e6 0%, #fff 100%);
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 12px;
+            border-left: 4px solid #ffc107;
+        }
+        
+        .food-name {
+            font-size: 16px;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 5px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .food-desc {
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 8px;
+        }
+        
+        .food-price {
+            font-size: 14px;
+            color: #f5576c;
+            font-weight: bold;
+        }
+        
+        /* Spot Card */
+        .spot-card {
+            background: linear-gradient(135deg, #e3f2fd 0%, #fff 100%);
+            border-radius: 12px;
+            padding: 15px;
+            margin-bottom: 12px;
+            border-left: 4px solid #2196f3;
+        }
+        
+        .spot-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            margin-bottom: 8px;
+        }
+        
+        .spot-name {
+            font-size: 16px;
+            font-weight: bold;
+            color: #333;
+            flex: 1;
+        }
+        
+        .spot-desc {
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 10px;
+        }
+        
+        /* Action Buttons */
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+            margin-top: 12px;
+        }
+        
+        .action-btn {
+            flex: 1;
+            padding: 12px;
+            border-radius: 10px;
+            text-align: center;
+            font-size: 13px;
+            text-decoration: none;
+            color: white;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+            transition: transform 0.2s;
+        }
+        
+        .action-btn:hover {
+            transform: scale(1.02);
+        }
+        
+        .btn-map { background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%); }
+        .btn-phone { background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%); }
+        .btn-nav { background: linear-gradient(135deg, #fa709a 0%, #fee140 100%); }
+        
+        /* Budget Bar */
+        .budget-bar {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border-radius: 12px;
+            padding: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 15px;
+        }
+        
+        .budget-label {
+            font-size: 13px;
+            color: #666;
+        }
+        
+        .budget-amount {
+            font-size: 24px;
+            color: #f5576c;
+            font-weight: bold;
+        }
+        
+        /* Tips Box */
+        .tips-box {
+            background: linear-gradient(135deg, #fff3cd 0%, #fff 100%);
+            border-radius: 15px;
+            padding: 20px;
+            margin: 15px;
+            border: 1px solid #ffc107;
+        }
+        
+        .tips-title {
+            font-size: 16px;
+            font-weight: bold;
+            color: #856404;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .tips-list {
+            font-size: 14px;
+            color: #856404;
+            padding-left: 20px;
+        }
+        
+        .tips-list li {
+            margin-bottom: 8px;
+        }
+        
+        /* Bottom Navigation */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: white;
+            border-top: 1px solid #eee;
+            display: flex;
+            padding: 8px 0;
+            z-index: 1000;
+            box-shadow: 0 -2px 10px rgba(0,0,0,0.05);
+        }
+        
+        .bottom-nav-item {
+            flex: 1;
+            text-align: center;
+            padding: 5px;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+        
+        .bottom-nav-item.active {
+            color: #f5576c;
+        }
+        
+        .bottom-nav-icon {
+            font-size: 22px;
+            margin-bottom: 2px;
+        }
+        
+        .bottom-nav-text {
+            font-size: 11px;
+            color: #666;
+        }
+        
+        .bottom-nav-item.active .bottom-nav-text {
+            color: #f5576c;
+            font-weight: bold;
+        }
+        
+        /* Stats Section */
+        .stats-section {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin: 15px;
+        }
+        
+        .stat-card {
+            background: white;
+            border-radius: 15px;
+            padding: 15px;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        }
+        
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #f5576c;
+        }
+        
+        .stat-label {
+            font-size: 12px;
+            color: #666;
+            margin-top: 5px;
+        }
+        
+        /* Contact Cards */
+        .contact-card {
+            background: white;
+            margin: 15px;
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+        }
+        
+        .contact-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 1px solid #f0f0f0;
+        }
+        
+        .contact-item:last-child {
+            border-bottom: none;
+        }
+        
+        .contact-info h4 {
+            font-size: 15px;
+            color: #333;
+            margin-bottom: 3px;
+        }
+        
+        .contact-info p {
+            font-size: 12px;
+            color: #999;
+        }
+        
+        .contact-btn {
+            background: var(--primary-gradient);
+            color: white;
+            padding: 8px 15px;
+            border-radius: 20px;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 500;
+        }
+        
+        /* Map Popup */
+        .map-popup {
+            font-family: inherit;
+        }
+        
+        .map-popup h3 {
+            font-size: 14px;
+            margin-bottom: 5px;
+            color: #333;
+        }
+        
+        .map-popup p {
+            font-size: 12px;
+            color: #666;
+            margin-bottom: 8px;
+        }
+        
+        .map-popup .popup-day {
+            background: #f5576c;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 11px;
+            display: inline-block;
+        }
+        
+        /* Loading Animation */
+        .loading {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: white;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+            transition: opacity 0.5s;
+        }
+        
+        .loading.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+        
+        .loading-spinner {
+            width: 50px;
+            height: 50px;
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #f5576c;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .loading-text {
+            margin-top: 20px;
+            font-size: 14px;
+            color: #666;
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Screen -->
+    <div class="loading" id="loading">
+        <div class="loading-spinner"></div>
+        <div class="loading-text">正在加载蜜月之旅...</div>
+    </div>
+
+    <!-- Header -->
+    <div class="header">
+        <div class="hearts">💕 💕 💕</div>
+        <h1>云南+贵州14天蜜月之旅</h1>
+        <div class="subtitle">西双版纳·大理·丽江·香格里拉·贵阳·黄果树·荔波·西江·镇远·梵净山</div>
+    </div>
+    
+    <!-- Navigation -->
+    <div class="nav-tabs">
+        <div class="nav-tab active" onclick="switchTab('route')">
+            <i class="fas fa-map-marked-alt"></i>
+            <div>路线图</div>
+        </div>
+        <div class="nav-tab" onclick="switchTab('yunnan')">
+            <i class="fas fa-mountain"></i>
+            <div>云南</div>
+        </div>
+        <div class="nav-tab" onclick="switchTab('guizhou')">
+            <i class="fas fa-water"></i>
+            <div>贵州</div>
+        </div>
+        <div class="nav-tab" onclick="switchTab('info')">
+            <i class="fas fa-info-circle"></i>
+            <div>实用信息</div>
+        </div>
+    </div>
+    
+    <!-- Route Tab -->
+    <div id="route" class="tab-content active">
+        <!-- Map Section -->
+        <div class="map-section">
+            <div class="map-header">
+                <i class="fas fa-route"></i>
+                <h2>14天蜜月路线图</h2>
+            </div>
+            <div id="map"></div>
+            <div class="map-legend">
+                <div class="legend-item">
+                    <div class="legend-icon" style="background: #f5576c; color: white;">✈️</div>
+                    <span>飞机</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-icon" style="background: #667eea; color: white;">🚄</div>
+                    <span>高铁</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-icon" style="background: #43e97b; color: white;">🚌</div>
+                    <span>大巴</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-icon" style="background: #ffc107; color: white;">⭐</div>
+                    <span>必去景点</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Stats -->
+        <div class="stats-section">
+            <div class="stat-card">
+                <div class="stat-value">14</div>
+                <div class="stat-label">甜蜜天数</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">10</div>
+                <div class="stat-label">浪漫城市</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">~2500</div>
+                <div class="stat-label">公里行程</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value">¥1.2万</div>
+                <div class="stat-label">人均预算</div>
+            </div>
+        </div>
+        
+        <!-- Day Overview -->
+        <div id="day-overview"></div>
+    </div>
+    
+    <!-- Yunnan Tab -->
+    <div id="yunnan" class="tab-content">
+        <div id="yunnan-days"></div>
+    </div>
+    
+    <!-- Guizhou Tab -->
+    <div id="guizhou" class="tab-content">
+        <div id="guizhou-days"></div>
+    </div>
+    
+    <!-- Info Tab -->
+    <div id="info" class="tab-content">
+        <div class="tips-box">
+            <div class="tips-title">
+                <i class="fas fa-heart"></i>
+                蜜月特别提醒
+            </div>
+            <ul class="tips-list">
+                <li>西双版纳热带风情，记得带防晒霜和驱蚊液</li>
+                <li>香格里拉海拔3300米，注意高原反应</li>
+                <li>梵净山需提前3天预约，旺季限流</li>
+                <li>西江千户苗寨夜景绝美，记得拍情侣照</li>
+                <li>预订酒店时说明是蜜月，可能有惊喜</li>
+            </ul>
+        </div>
+        
+        <div class="contact-card">
+            <div class="section-title">
+                <i class="fas fa-phone-alt"></i>
+                紧急联系电话
+            </div>
+            <div class="contact-item">
+                <div class="contact-info">
+                    <h4>云南旅游投诉</h4>
+                    <p>官方旅游服务热线</p>
+                </div>
+                <a href="tel:0871-12345" class="contact-btn">📞 拨打</a>
+            </div>
+            <div class="contact-item">
+                <div class="contact-info">
+                    <h4>贵州旅游投诉</h4>
+                    <p>官方旅游服务热线</p>
+                </div>
+                <a href="tel:0851-12345" class="contact-btn">📞 拨打</a>
+            </div>
+            <div class="contact-item">
+                <div class="contact-info">
+                    <h4>全国旅游热线</h4>
+                    <p>24小时服务</p>
+                </div>
+                <a href="tel:12301" class="contact-btn">📞 拨打</a>
+            </div>
+            <div class="contact-item">
+                <div class="contact-info">
+                    <h4>报警电话</h4>
+                    <p>紧急求助</p>
+                </div>
+                <a href="tel:110" class="contact-btn">📞 拨打</a>
+            </div>
+        </div>
+        
+        <div class="contact-card">
+            <div class="section-title">
+                <i class="fas fa-calculator"></i>
+                预算总览
+            </div>
+            <div class="budget-bar">
+                <div>
+                    <div class="budget-label">人均总预算</div>
+                    <div style="font-size: 12px; color: #999;">含交通/住宿/门票/餐饮</div>
+                </div>
+                <div class="budget-amount">¥10,000-13,000</div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Bottom Navigation -->
+    <div class="bottom-nav">
+        <div class="bottom-nav-item active" onclick="switchTab('route')">
+            <div class="bottom-nav-icon">🗺️</div>
+            <div class="bottom-nav-text">路线图</div>
+        </div>
+        <div class="bottom-nav-item" onclick="switchTab('yunnan')">
+            <div class="bottom-nav-icon">🏔️</div>
+            <div class="bottom-nav-text">云南</div>
+        </div>
+        <div class="bottom-nav-item" onclick="switchTab('guizhou')">
+            <div class="bottom-nav-icon">🏞️</div>
+            <div class="bottom-nav-text">贵州</div>
+        </div>
+        <div class="bottom-nav-item" onclick="switchTab('info')">
+            <div class="bottom-nav-icon">📋</div>
+            <div class="bottom-nav-text">实用信息</div>
+        </div>
+    </div>
+
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <script>
+        // Trip Data
+        const tripData = [
+            {
+                day: 1,
+                region: "yunnan",
+                title: "抵达西双版纳",
+                route: "全国各地 ✈️ 西双版纳",
+                weather: "22-32°C ☀️",
+                weatherIcon: "☀️",
+                coords: [21.9553, 100.4598],
+                hotel: {
+                    name: "西双版纳洲际度假酒店",
+                    phone: "0691-1234567",
+                    price: "¥800/晚",
+                    address: "景洪市勐泐大道"
+                },
+                schedule: [
+                    { time: "全天", text: "抵达西双版纳嘎洒机场，专车接机入住酒店" },
+                    { time: "16:00", text: "酒店泳池休闲，享受热带风情" },
+                    { time: "18:00", text: "告庄西双景夜市，品尝傣味烧烤" },
+                    { time: "20:00", text: "湄公河篝火晚会" }
+                ],
+                foods: [
+                    { name: "曼飞龙烤鸡", desc: "傣族特色烤鸡，外酥里嫩", price: "¥80-120", phone: "0691-8888888" },
+                    { name: "啰啰冰屋", desc: "傣味凉拌、冰沙", price: "¥30-50", phone: "0691-6666666" }
+                ],
+                spots: [
+                    { name: "告庄西双景", desc: "东南亚风情夜市，大金塔", coords: "21.9765,100.4598" },
+                    { name: "湄公河", desc: "六国水上市场", coords: "21.9553,100.4598" }
+                ],
+                transport: "✈️ 飞机抵达",
+                budget: "¥1,000-1,200"
+            },
+            {
+                day: 2,
+                region: "yunnan",
+                title: "西双版纳热带风情",
+                route: "西双版纳深度游",
+                weather: "22-32°C ⛅",
+                weatherIcon: "⛅",
+                coords: [21.9553, 100.4598],
+                hotel: {
+                    name: "西双版纳洲际度假酒店",
+                    phone: "0691-1234567",
+                    price: "¥800/晚"
+                },
+                schedule: [
+                    { time: "08:00", text: "中科院热带植物园（5A景区）" },
+                    { time: "12:00", text: "园内午餐" },
+                    { time: "14:00", text: "傣族园体验泼水节" },
+                    { time: "17:00", text: "曼听公园" },
+                    { time: "19:00", text: "傣族歌舞表演" }
+                ],
+                foods: [
+                    { name: "植物园餐厅", desc: "特色傣味", price: "¥60-100", phone: "0691-5555555" }
+                ],
+                spots: [
+                    { name: "中科院植物园", desc: "5A景区，热带植物王国", coords: "21.9265,100.4798" },
+                    { name: "傣族园", desc: "体验傣族文化、泼水节", coords: "21.9453,100.4898" },
+                    { name: "曼听公园", desc: "傣王御花园", coords: "21.9653,100.4498" }
+                ],
+                transport: "🚌 包车一日游",
+                budget: "¥800-1,000"
+            },
+            {
+                day: 3,
+                region: "yunnan",
+                title: "西双版纳 → 大理",
+                route: "西双版纳 ✈️ 大理",
+                weather: "15-25°C ☀️",
+                weatherIcon: "☀️",
+                coords: [25.6969, 100.1636],
+                hotel: {
+                    name: "大理洱海蜜月度假酒店",
+                    phone: "0872-2677999",
+                    price: "¥600/晚"
+                },
+                schedule: [
+                    { time: "09:00", text: "野象谷（亚洲象保护基地）" },
+                    { time: "12:00", text: "午餐后前往机场" },
+                    { time: "15:00", text: "飞大理" },
+                    { time: "17:00", text: "抵达大理，入住洱海边酒店" },
+                    { time: "19:00", text: "洱海边散步，看日落" }
+                ],
+                foods: [
+                    { name: "大理古城段公子", desc: "白族特色菜", price: "¥80-120", phone: "0872-2678888" }
+                ],
+                spots: [
+                    { name: "野象谷", desc: "亚洲象保护基地", coords: "22.0265,100.5898" },
+                    { name: "洱海", desc: "风花雪月", coords: "25.6969,100.1636" }
+                ],
+                transport: "✈️ 西双版纳→大理，约1小时",
+                budget: "¥1,200-1,500"
+            },
+            {
+                day: 4,
+                region: "yunnan",
+                title: "大理环洱海",
+                route: "大理古城 → 喜洲 → 双廊",
+                weather: "12-22°C ☀️",
+                weatherIcon: "☀️",
+                coords: [25.9167, 100.2000],
+                hotel: {
+                    name: "大理双廊蜜月海景房",
+                    phone: "0872-2461888",
+                    price: "¥800/晚"
+                },
+                schedule: [
+                    { time: "09:00", text: "喜洲古镇（白族民居）" },
+                    { time: "12:00", text: "喜洲粑粑午餐" },
+                    { time: "14:00", text: "双廊古镇，南诏风情岛" },
+                    { time: "17:00", text: "洱海东岸骑行" },
+                    { time: "18:30", text: "海东看日落，情侣照" }
+                ],
+                foods: [
+                    { name: "喜洲粑粑", desc: "酥脆香甜", price: "¥10-15", phone: "0872-2451888" },
+                    { name: "木夕大里", desc: "海景餐厅", price: "¥150-250", phone: "0872-2463888" }
+                ],
+                spots: [
+                    { name: "喜洲古镇", desc: "白族民居", coords: "25.8569,100.1236" },
+                    { name: "双廊古镇", desc: "苍洱风光第一镇", coords: "25.9167,100.2000" },
+                    { name: "南诏风情岛", desc: "洱海明珠", coords: "25.9167,100.2000" }
+                ],
+                transport: "🚗 包车环洱海",
+                budget: "¥900-1,200"
+            },
+            {
+                day: 5,
+                region: "yunnan",
+                title: "大理 → 丽江",
+                route: "大理 🚄 丽江",
+                weather: "10-20°C ⛅",
+                weatherIcon: "⛅",
+                coords: [26.8722, 100.2333],
+                hotel: {
+                    name: "丽江和府洲际度假酒店",
+                    phone: "0888-1234567",
+                    price: "¥900/晚"
+                },
+                schedule: [
+                    { time: "08:00", text: "苍山感通索道" },
+                    { time: "11:00", text: "寂照庵素斋" },
+                    { time: "13:00", text: "动车前往丽江" },
+                    { time: "15:00", text: "抵达丽江，入住古城酒店" },
+                    { time: "17:00", text: "丽江古城漫步" },
+                    { time: "20:00", text: "酒吧街听民谣" }
+                ],
+                foods: [
+                    { name: "阿婆腊排骨", desc: "丽江特色", price: "¥60-100", phone: "0888-5188888" }
+                ],
+                spots: [
+                    { name: "苍山", desc: "感通索道", coords: "25.6969,100.1636" },
+                    { name: "丽江古城", desc: "大水车、四方街", coords: "26.8722,100.2333" }
+                ],
+                transport: "🚄 大理→丽江动车，约1.5小时",
+                budget: "¥800-1,000"
+            },
+            {
+                day: 6,
+                region: "yunnan",
+                title: "丽江浪漫时光",
+                route: "丽江束河古镇",
+                weather: "10-20°C ☀️",
+                weatherIcon: "☀️",
+                coords: [26.8722, 100.2333],
+                hotel: {
+                    name: "丽江和府洲际度假酒店",
+                    phone: "0888-1234567",
+                    price: "¥900/晚"
+                },
+                schedule: [
+                    { time: "09:00", text: "束河古镇（比大研更安静）" },
+                    { time: "12:00", text: "束河午餐" },
+                    { time: "14:00", text: "黑龙潭公园" },
+                    { time: "16:00", text: "丽江千古情演出" },
+                    { time: "19:00", text: "古城夜景，狮子山看全景" }
+                ],
+                foods: [
+                    { name: "浮娴小锅饭", desc: "束河特色", price: "¥50-80", phone: "0888-5188888" }
+                ],
+                spots: [
+                    { name: "束河古镇", desc: "安静古朴", coords: "26.9022,100.2133" },
+                    { name: "黑龙潭", desc: "雪山倒影", coords: "26.8822,100.2433" },
+                    { name: "丽江千古情", desc: "大型演出", coords: "26.8622,100.2233" }
+                ],
+                transport: "🚗 市内交通",
+                budget: "¥700-900"
+            },
+            {
+                day: 7,
+                region: "yunnan",
+                title: "丽江 → 香格里拉",
+                route: "丽江 🚌 香格里拉",
+                weather: "5-15°C ⛅",
+                weatherIcon: "⛅",
+                coords: [27.8252, 99.7077],
+                hotel: {
+                    name: "香格里拉松赞林卡酒店",
+                    phone: "0887-8228888",
+                    price: "¥1,000/晚"
+                },
+                schedule: [
+                    { time: "09:00", text: "虎跳峡（世界最深峡谷）" },
+                    { time: "12:00", text: "虎跳峡镇午餐" },
+                    { time: "13:00", text: "前往香格里拉" },
+                    { time: "16:00", text: "抵达香格里拉" },
+                    { time: "17:00", text: "独克宗古城" },
+                    { time: "19:00", text: "龟山公园转经筒" }
+                ],
+                foods: [
+                    { name: "静静的嘛呢石", desc: "牦牛肉火锅", price: "¥80-120", phone: "0887-8228888" }
+                ],
+                spots: [
+                    { name: "虎跳峡", desc: "世界最深峡谷", coords: "27.2052,100.1077" },
+                    { name: "独克宗古城", desc: "月光城", coords: "27.8252,99.7077" }
+                ],
+                transport: "🚌 丽江→香格里拉大巴，约3-4小时",
+                budget: "¥800-1,000"
+            },
+            {
+                day: 8,
+                region: "yunnan",
+                title: "香格里拉 → 贵阳",
+                route: "香格里拉 ✈️ 贵阳",
+                weather: "3-12°C ⛅",
+                weatherIcon: "⛅",
+                coords: [26.6470, 106.6302],
+                hotel: {
+                    name: "贵阳亨特索菲特酒店",
+                    phone: "0851-85888888",
+                    price: "¥700/晚"
+                },
+                schedule: [
+                    { time: "08:00", text: "普达措国家公园" },
+                    { time: "12:00", text: "景区内午餐" },
+                    { time: "14:00", text: "松赞林寺" },
+                    { time: "16:00", text: "前往机场" },
+                    { time: "19:00", text: "飞贵阳" },
+                    { time: "21:00", text: "抵达贵阳，甲秀楼夜景" }
+                ],
+                foods: [
+                    { name: "老凯里酸汤鱼", desc: "贵州名菜", price: "¥80-120", phone: "0851-85888888" }
+                ],
+                spots: [
+                    { name: "普达措", desc: "属都湖、碧塔海", coords: "27.8652,99.9077" },
+                    { name: "松赞林寺", desc: "小布达拉宫", coords: "27.8752,99.7077" },
+                    { name: "甲秀楼", desc: "贵阳地标", coords: "26.6470,106.6302" }
+                ],
+                transport: "✈️ 香格里拉→贵阳，约2小时",
+                budget: "¥1,500-1,800"
+            },
+            {
+                day: 9,
+                region: "guizhou",
+                title: "黄果树瀑布",
+                route: "贵阳 🚌 黄果树",
+                weather: "15-25°C ⛅",
+                weatherIcon: "⛅",
+                coords: [25.9913, 105.6694],
+                hotel: {
+                    name: "黄果树瀑布景区酒店",
+                    phone: "0851-3358888",
+                    price: "¥500/晚"
+                },
+                schedule: [
+                    { time: "08:00", text: "前往黄果树" },
+                    { time: "10:00", text: "陡坡塘瀑布" },
+                    { time: "12:00", text: "景区午餐" },
+                    { time: "13:30", text: "天星桥景区" },
+                    { time: "15:30", text: "黄果树大瀑布" },
+                    { time: "17:30", text: "水帘洞" }
+                ],
+                foods: [
+                    { name: "安顺裹卷", desc: "安顺名小吃", price: "¥15-25", phone: "0851-3358888" }
+                ],
+                spots: [
+                    { name: "黄果树瀑布", desc: "亚洲第一大瀑布", coords: "25.9913,105.6694" },
+                    { name: "天星桥", desc: "银链坠潭", coords: "25.9813,105.6594" },
+                    { name: "陡坡塘", desc: "西游记取景", coords: "26.0013,105.6794" }
+                ],
+                transport: "🚌 贵阳→黄果树大巴，约2小时",
+                budget: "¥700-900",
+                tips: "门票¥160+观光车¥50，带雨衣"
+            },
+            {
+                day: 10,
+                region: "guizhou",
+                title: "荔波小七孔",
+                route: "黄果树 🚌 荔波",
+                weather: "16-26°C ☀️",
+                weatherIcon: "☀️",
+                coords: [25.4114, 107.8863],
+                hotel: {
+                    name: "荔波小七孔景区酒店",
+                    phone: "0854-3618888",
+                    price: "¥450/晚"
+                },
+                schedule: [
+                    { time: "08:00", text: "前往荔波" },
+                    { time: "13:00", text: "抵达荔波，午餐" },
+                    { time: "14:30", text: "小七孔景区" },
+                    { time: "17:00", text: "卧龙潭、鸳鸯湖" },
+                    { time: "18:00", text: "返回酒店" }
+                ],
+                foods: [
+                    { name: "荔波酸汤鱼", desc: "贵州酸汤", price: "¥60-100", phone: "0854-3618888" }
+                ],
+                spots: [
+                    { name: "小七孔", desc: "卧龙潭、水上森林", coords: "25.4114,107.8863" }
+                ],
+                transport: "🚌 黄果树→荔波大巴，约4-5小时",
+                budget: "¥700-900",
+                tips: "门票¥120+观光车¥40"
+            },
+            {
+                day: 11,
+                region: "guizhou",
+                title: "西江千户苗寨",
+                route: "荔波 🚌 西江",
+                weather: "14-24°C ⛅",
+                weatherIcon: "⛅",
+                coords: [26.4961, 108.1723],
+                hotel: {
+                    name: "西江苗寨观景蜜月房",
+                    phone: "0855-3348888",
+                    price: "¥600/晚"
+                },
+                schedule: [
+                    { time: "09:00", text: "前往西江苗寨" },
+                    { time: "12:00", text: "抵达苗寨，入住" },
+                    { time: "14:00", text: "苗寨闲逛，风雨桥" },
+                    { time: "17:00", text: "观景台看全景" },
+                    { time: "18:00", text: "苗族长桌宴" },
+                    { time: "19:30", text: "篝火晚会" },
+                    { time: "21:00", text: "夜景情侣照" }
+                ],
+                foods: [
+                    { name: "苗家酸汤鱼", desc: "苗族特色", price: "¥60-100", phone: "0855-3348888" },
+                    { name: "苗家腊肉", desc: "烟熏腊肉", price: "¥40-80", phone: "0855-3348888" }
+                ],
+                spots: [
+                    { name: "西江千户苗寨", desc: "世界最大苗族村寨", coords: "26.4961,108.1723" },
+                    { name: "观景台", desc: "万家灯火", coords: "26.5061,108.1823" }
+                ],
+                transport: "🚌 荔波→西江大巴，约3小时",
+                budget: "¥800-1,000",
+                tips: "门票¥110，长桌宴¥60-100/人"
+            },
+            {
+                day: 12,
+                region: "guizhou",
+                title: "镇远古镇",
+                route: "西江 🚌 镇远",
+                weather: "15-25°C ☀️",
+                weatherIcon: "☀️",
+                coords: [27.0531, 108.4262],
+                hotel: {
+                    name: "镇远河景蜜月客栈",
+                    phone: "0855-5728888",
+                    price: "¥500/晚"
+                },
+                schedule: [
+                    { time: "07:00", text: "苗寨晨景" },
+                    { time: "09:00", text: "蜡染体验" },
+                    { time: "11:00", text: "前往镇远" },
+                    { time: "14:00", text: "抵达镇远，入住" },
+                    { time: "16:00", text: "青龙洞古建筑" },
+                    { time: "18:00", text: "舞阳河游船" },
+                    { time: "20:00", text: "古镇夜景" }
+                ],
+                foods: [
+                    { name: "镇远道菜", desc: "当地特色", price: "¥50-80", phone: "0855-5728888" }
+                ],
+                spots: [
+                    { name: "镇远古镇", desc: "太极古镇", coords: "27.0531,108.4262" },
+                    { name: "青龙洞", desc: "古建筑群", coords: "27.0631,108.4362" }
+                ],
+                transport: "🚌 西江→镇远大巴，约2.5小时",
+                budget: "¥600-800"
+            },
+            {
+                day: 13,
+                region: "guizhou",
+                title: "梵净山",
+                route: "镇远 🚌 梵净山",
+                weather: "10-20°C ⛅",
+                weatherIcon: "⛅",
+                coords: [27.9109, 108.6947],
+                hotel: {
+                    name: "铜仁市区酒店",
+                    phone: "0856-5238888",
+                    price: "¥400/晚"
+                },
+                schedule: [
+                    { time: "07:00", text: "前往梵净山" },
+                    { time: "09:00", text: "乘索道上山" },
+                    { time: "10:00", text: "红云金顶" },
+                    { time: "12:00", text: "蘑菇石" },
+                    { time: "14:00", text: "老金顶" },
+                    { time: "16:00", text: "下山" },
+                    { time: "17:00", text: "前往铜仁" }
+                ],
+                foods: [
+                    { name: "梵净山野菜", desc: "山野菜", price: "¥40-60", phone: "0856-5238888" }
+                ],
+                spots: [
+                    { name: "梵净山", desc: "红云金顶、蘑菇石", coords: "27.9109,108.6947" }
+                ],
+                transport: "🚌 镇远→梵净山大巴，约2小时",
+                budget: "¥800-1,000",
+                tips: "门票¥100+索道¥140，需提前3天预约"
+            },
+            {
+                day: 14,
+                region: "guizhou",
+                title: "返程",
+                route: "铜仁 ✈️ 返程",
+                weather: "15-25°C ☀️",
+                weatherIcon: "☀️",
+                coords: [27.7323, 109.1910],
+                schedule: [
+                    { time: "08:00", text: "早餐" },
+                    { time: "09:00", text: "前往铜仁凤凰机场" },
+                    { time: "11:00", text: "返程" }
+                ],
+                transport: "✈️ 铜仁凤凰机场飞回",
+                budget: "¥500-800"
+            }
+        ];
+
+        // Initialize Map
+        function initMap() {
+            const map = L.map('map').setView([25.0, 102.0], 6);
+            
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '© OpenStreetMap contributors'
+            }).addTo(map);
+            
+            // Custom icons
+            const planeIcon = L.divIcon({
+                html: '<div style="font-size: 20px;">✈️</div>',
+                className: 'custom-marker',
+                iconSize: [30, 30]
+            });
+            
+            const trainIcon = L.divIcon({
+                html: '<div style="font-size: 20px;">🚄</div>',
+                className: 'custom-marker',
+                iconSize: [30, 30]
+            });
+            
+            const busIcon = L.divIcon({
+                html: '<div style="font-size: 20px;">🚌</div>',
+                className: 'custom-marker',
+                iconSize: [30, 30]
+            });
+            
+            const heartIcon = L.divIcon({
+                html: '<div style="font-size: 24px;">💕</div>',
+                className: 'custom-marker',
+                iconSize: [30, 30]
+            });
+            
+            // Add markers and route
+            const latlngs = [];
+            
+            tripData.forEach((day, index) => {
+                if (day.coords) {
+                    const marker = L.marker(day.coords, {
+                        icon: index === 0 ? heartIcon : (day.transport && day.transport.includes('✈️') ? planeIcon : (day.transport && day.transport.includes('🚄') ? trainIcon : busIcon))
+                    }).addTo(map);
+                    
+                    const popupContent = `
+                        <div class="map-popup">
+                            <span class="popup-day">Day ${day.day}</span>
+                            <h3>${day.title}</h3>
+                            <p>${day.route}</p>
+                            <p style="color: #f5576c; font-weight: bold;">${day.weather}</p>
+                        </div>
+                    `;
+                    
+                    marker.bindPopup(popupContent);
+                    latlngs.push(day.coords);
+                }
+            });
+            
+            // Draw route line
+            if (latlngs.length > 1) {
+                const polyline = L.polyline(latlngs, {
+                    color: '#f5576c',
+                    weight: 4,
+                    opacity: 0.8,
+                    dashArray: '10, 10'
+                }).addTo(map);
+                
+                map.fitBounds(polyline.getBounds(), { padding: [50, 50] });
+            }
+        }
+
+        // Switch Tab
+        function switchTab(tabName) {
+            document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.nav-tab').forEach(el => el.classList.remove('active'));
+            document.querySelectorAll('.bottom-nav-item').forEach(el => el.classList.remove('active'));
+            
+            document.getElementById(tabName).classList.add('active');
+            event.currentTarget.classList.add('active');
+        }
+
+        // Render Day Overview
+        function renderDayOverview() {
+            const container = document.getElementById('day-overview');
+            let html = '';
+            
+            tripData.forEach(day => {
+                html += `
+                    <div class="day-card">
+                        <div class="day-header ${day.region}">
+                            <div class="day-number">Day ${day.day}</div>
+                            <div class="day-title">${day.title}</div>
+                            <div class="day-route">${day.route}</div>
+                            <div class="day-weather">
+                                <div>${day.weatherIcon}</div>
+                                <span>${day.weather}</span>
+                            </div>
+                        </div>
+                        <div class="day-content">
+                            ${day.hotel ? `
+                            <div class="hotel-card">
+                                <div class="hotel-name">
+                                    <i class="fas fa-hotel"></i>
+                                    ${day.hotel.name}
+                                </div>
+                                <div class="hotel-info">
+                                    <i class="fas fa-phone"></i> ${day.hotel.phone}
+                                </div>
+                                <div class="hotel-info">
+                                    <i class="fas fa-map-marker-alt"></i> ${day.hotel.address || '点击查看地图'}
+                                </div>
+                                <div class="hotel-price">${day.hotel.price}</div>
+                                <div class="action-buttons">
+                                    <a href="tel:${day.hotel.phone}" class="action-btn btn-phone">
+                                        <i class="fas fa-phone"></i> 预订
+                                    </a>
+                                </div>
+                            </div>
+                            ` : ''}
+                            
+                            <div class="section-title">
+                                <i class="fas fa-clock"></i>
+                                行程安排
+                            </div>
+                            <div class="timeline">
+                                ${day.schedule.map(s => `
+                                    <div class="timeline-item">
+                                        <div class="timeline-time">${s.time}</div>
+                                        <div class="timeline-text">${s.text}</div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                            
+                            ${day.spots ? `
+                            <div class="section-title">
+                                <i class="fas fa-camera"></i>
+                                打卡景点
+                            </div>
+                            ${day.spots.map(spot => `
+                                <div class="spot-card">
+                                    <div class="spot-header">
+                                        <div class="spot-name">${spot.name}</div>
+                                    </div>
+                                    <div class="spot-desc">${spot.desc}</div>
+                                    ${spot.coords ? `
+                                    <div class="action-buttons">
+                                        <a href="https://map.baidu.com/search/${encodeURIComponent(spot.name)}@${spot.coords}" target="_blank" class="action-btn btn-map">
+                                            <i class="fas fa-map-marked-alt"></i> 查看地图
+                                        </a>
+                                    </div>
+                                    ` : ''}
+                                </div>
+                            `).join('')}
+                            ` : ''}
+                            
+                            <div class="budget-bar">
+                                <div>
+                                    <div class="budget-label">当日预算</div>
+                                </div>
+                                <div class="budget-amount">${day.budget}</div>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            container.innerHTML = html;
+        }
+
+        // Render Detail Days
+        function renderDetailDays(region) {
+            const container = document.getElementById(region + '-days');
+            let html = '';
+            
+            tripData.filter(d => d.region === region).forEach(day => {
+                html += `
+                    <div class="day-card">
+                        <div class="day-header ${region}">
+                            <div class="day-number">Day ${day.day}</div>
+                            <div class="day-title">${day.title}</div>
+                            <div class="day-route">${day.route}</div>
+                            <div class="day-weather">
+                                <div>${day.weatherIcon}</div>
+                                <span>${day.weather}</span>
+                            </div>
+                        </div>
+                        <div class="day-content">
+                            ${day.hotel ? `
+                            <div class="hotel-card">
+                                <div class="hotel-name">
+                                    <i class="fas fa-hotel"></i>
+                                    ${day.hotel.name}
+                                </div>
+                                <div class="hotel-info">
+                                    <i class="fas fa-phone"></i> ${day.hotel.phone}
+                                </div>
+                                ${day.hotel.address ? `
+                                <div class="hotel-info">
+                                    <i class="fas fa-map-marker-alt"></i> ${day.hotel.address}
+                                </div>
+                                ` : ''}
+                                <div class="hotel-price">${day.hotel.price}</div>
+                                <div class="action-buttons">
+                                    <a href="tel:${day.hotel.phone}" class="action-btn btn-phone">
+                                        <i class="fas fa-phone"></i> 预订电话
+                                    </a>
+                                </div>
+                            </div>
+                            ` : ''}
+                            
+                            <div class="section-title">
+                                <i class="fas fa-clock"></i>
+                                行程安排
+                            </div>
+                            <div class="timeline">
+                                ${day.schedule.map(s => `
+                                    <div class="timeline-item">
+                                        <div class="timeline-time">${s.time}</div>
+                                        <div class="timeline-text">${s.text}</div>
+                                    </div>
+                                `).join('')}
+                            </div>
+                            
+                            ${day.foods ? `
+                            <div class="section-title">
+                                <i class="fas fa-utensils"></i>
+                                美食推荐
+                            </div>
+                            ${day.foods.map(food => `
+                                <div class="food-card">
+                                    <div class="food-name">
+                                        <i class="fas fa-heart" style="color: #f5576c;"></i>
+                                        ${food.name}
+                                    </div>
+                                    <div class="food-desc">${food.desc}</div>
+                                    <div class="food-price">${food.price}</div>
+                                    ${food.phone ? `
+                                    <div class="action-buttons">
+                                        <a href="tel:${food.phone}" class="action-btn btn-phone">
+                                            <i class="fas fa-phone"></i> 联系餐厅
+                                        </a>
+                                    </div>
+                                    ` : ''}
+                                </div>
+                            `).join('')}
+                            ` : ''}
+                            
+                            ${day.spots ? `
+                            <div class="section-title">
+                                <i class="fas fa-camera"></i>
+                                打卡景点
+                            </div>
+                            ${day.spots.map(spot => `
+                                <div class="spot-card">
+                                    <div class="spot-header">
+                                        <div class="spot-name">${spot.name}</div>
+                                    </div>
+                                    <div class="spot-desc">${spot.desc}</div>
+                                    ${spot.coords ? `
+                                    <div class="action-buttons">
+                                        <a href="https://map.baidu.com/search/${encodeURIComponent(spot.name)}@${spot.coords}" target="_blank" class="action-btn btn-map">
+                                            <i class="fas fa-map-marked-alt"></i> 打开地图
+                                        </a>
+                                        <a href="https://uri.amap.com/search?keyword=${encodeURIComponent(spot.name)}&center=${spot.coords}&radius=1000" target="_blank" class="action-btn btn-nav">
+                                            <i class="fas fa-location-arrow"></i> 导航
+                                        </a>
+                                    </div>
+                                    ` : ''}
+                                </div>
+                            `).join('')}
+                            ` : ''}
+                            
+                            <div class="section-title">
+                                <i class="fas fa-bus"></i>
+                                交通
+                            </div>
+                            <div style="font-size: 14px; color: #666; margin-bottom: 15px;">
+                                ${day.transport}
+                            </div>
+                            
+                            <div class="budget-bar">
+                                <div>
+                                    <div class="budget-label">当日预算</div>
+                                </div>
+                                <div class="budget-amount">${day.budget}</div>
+                            </div>
+                            
+                            ${day.tips ? `
+                            <div class="tips-box" style="margin-top: 15px;">
+                                <div class="tips-title">
+                                    <i class="fas fa-exclamation-triangle"></i>
+                                    特别提醒
+                                </div>
+                                <div style="font-size: 14px; color: #856404;">
+                                    ${day.tips}
+                                </div>
+                            </div>
+                            ` : ''}
+                        </div>
+                    </div>
+                `;
+            });
+            
+            container.innerHTML = html;
+        }
+
+        // Initialize
+        window.onload = function() {
+            initMap();
+            renderDayOverview();
+            renderDetailDays('yunnan');
+            renderDetailDays('guizhou');
+            
+            // Hide loading
+            setTimeout(() => {
+                document.getElementById('loading').classList.add('hidden');
+            }, 1000);
+        };
+    </script>
+</body>
+</html>
